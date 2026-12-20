@@ -66,6 +66,19 @@ pub fn create(dir: &str) -> anyhow::Result<RegisteredModel> {
     Ok(reg)
 }
 
+/// Replace the entry stored under `old_name` with `reg` and persist it.
+///
+/// `create()` already writes an entry using the auto-detected directory name;
+/// when the API applies an explicit `name`/`backend` override on the returned
+/// clone, the change must be written back (and the old entry removed) or the
+/// registry and the response disagree.
+pub fn replace(old_name: &str, reg: &RegisteredModel) -> anyhow::Result<()> {
+    let mut store = load();
+    store.models.retain(|m| m.name != old_name);
+    store.models.push(reg.clone());
+    save(&store)
+}
+
 /// List all registered models.
 pub fn list() -> Vec<RegisteredModel> {
     load().models
