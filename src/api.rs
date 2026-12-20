@@ -101,11 +101,21 @@ async fn create_model(
             .unwrap_or_else(|_| ".".into())
     });
     let mut reg = registry::create(&dir).map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+    // create() 已经用自动检测的目录名落盘；这里改的是返回的副本，必须把覆盖
+    // 写回注册表，否则 POST /models 的 name/backend 只对本次响应生效。
+    let old_name = reg.name.clone();
+    let mut overridden = false;
     if let Some(n) = body.name {
         reg.name = n;
+        overridden = true;
     }
     if let Some(b) = body.backend {
         reg.backend = b;
+        overridden = true;
+    }
+    if overridden {
+        registry::replace(&old_name, &reg)
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     }
     Ok(Json(reg))
 }
@@ -193,4 +203,37 @@ async fn perf_estimate(
         "status": est.status.to_string(),
         "status_color": est.status.color(),
     })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// POST /models 的 name/backend 覆盖必须真正写进注册表，而不只是改响应体。
+    #[tokio::test]
+    async fn create_model_persists_name_and_backend_overrides() {
+        let home = tempfile::tempdir().unwrap();
+        std::env::set_var("OHLLAMA_HOME", home.path());
+        let dir = tempfile::tempdir().unwrap();
+        let model_dir = dir.path().join("weights");
+        std::fs::create_dir_all(&model_dir).unwrap();
+        std::fs::write(model_dir.join("config.json"), "{}").unwrap();
+
+        let body = CreateBody {
+            dir: Some(model_dir.to_string_lossy().into_owned()),
+            name: Some("my-model".into()),
+            backend: Some("llama.cpp".into()),
+        };
+        let Json(reg) = create_model(Json(body)).await.unwrap();
+        assert_eq!(reg.name, "my-model");
+        assert_eq!(reg.backend, "llama.cpp");
+
+        let stored = registry::list();
+        let found = stored
+            .iter()
+            .find(|m| m.name == "my-model")
+            .expect("覆盖后的 name 未写入注册表");
+        assert_eq!(found.backend, "llama.cpp");
+        assert!(!stored.iter().any(|m| m.name == "weights"), "旧目录名条目应被替换");
+    }
 }
