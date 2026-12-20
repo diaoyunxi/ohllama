@@ -351,10 +351,11 @@ pub async fn files(repo_id: &str) -> Result<Vec<HfFile>> {
 }
 
 fn urlencoding(s: &str) -> String {
-    s.replace('%', "%25")
-        .replace(' ', "%20")
-        .replace('&', "%26")
-        .replace('+', "%2B")
+    // 手写 replace 链只覆盖了 '%'、空格、'&'、'+'：'#' 会把后面的查询串变成
+    // fragment，'?' 会截断查询，'=' / '/' 会注入额外参数或路径，用户输入
+    // "C#" / "what?" 时搜索结果静默错乱。用 url crate（已是依赖）的
+    // form_urlencoded 做完整 percent-encoding，保证 query 恒为单个参数值。
+    url::form_urlencoded::byte_serialize(s.as_bytes()).collect()
 }
 
 /// Re-export CATEGORIES for convenience.
@@ -389,6 +390,33 @@ mod tests {
         assert!(!m.repo_id.is_empty());
         assert_eq!(m.provider, "sentence-transformers");
         assert!(!m.name.is_empty());
+    }
+
+    /// 搜索框文本会原样进入 /api/models?search=<encoded>；手写 replace 链
+    /// 漏掉 '#' '?' '=' '/' 时会破坏 URL 结构，且不会报错，只返回错的结果。
+    #[test]
+    fn urlencoding_escapes_url_reserved_characters() {
+        assert_eq!(urlencoding("C#"), "C%23");
+        assert_eq!(urlencoding("what?"), "what%3F");
+        assert_eq!(urlencoding("a=b"), "a%3Db");
+        assert_eq!(urlencoding("a&b"), "a%26b");
+        assert_eq!(urlencoding("a/b"), "a%2Fb");
+        assert_eq!(urlencoding("x+y"), "x%2By");
+        assert_eq!(urlencoding("100%"), "100%25");
+        assert_eq!(urlencoding("中文 模型"), "%E4%B8%AD%E6%96%87+%E6%A8%A1%E5%9E%8B");
+        // 编码结果里不能再出现任何会改变 URL 结构的字符（空格转 '+' 除外）。
+        for q in ["C#", "what?", "a=b", "a&b", "a/b", "x+y", "100%"] {
+            let encoded = urlencoding(q);
+            assert!(
+                !encoded.contains('#')
+                    && !encoded.contains('?')
+                    && !encoded.contains('=')
+                    && !encoded.contains('&')
+                    && !encoded.contains('/')
+                    && !encoded.contains('+'),
+                "编码后仍含 URL 保留字符: {q:?} -> {encoded:?}"
+            );
+        }
     }
 
     #[test]
