@@ -189,7 +189,18 @@ async fn perf_estimate(
         successor_id: String::new(),
     };
     let quants = perf::quants_for_model(&m);
-    let qi = quants.iter().position(|k| k.name == q.quant).unwrap_or(2);
+    // 未知 quant 曾静默回退到 quants[2]（Q4_K_M），响应却原样回显请求里的
+    // quant，调用方拿到的是另一档量化的估算值却毫不知情。明确报错更好。
+    let qi = match quants.iter().position(|k| k.name == q.quant) {
+        Some(i) => i,
+        None => {
+            let available: Vec<&str> = quants.iter().map(|k| k.name.as_str()).collect();
+            return Err((
+                StatusCode::BAD_REQUEST,
+                format!("unknown quant {:?}; available: {}", q.quant, available.join(", ")),
+            ));
+        }
+    };
     let s_in = q.s_in.unwrap_or(cfg.context_default);
     let s_out = q.s_out.unwrap_or(256);
     let est = perf::estimate(&m, &quants[qi], s_in, s_out, &st.hw, &cfg);
@@ -235,5 +246,37 @@ mod tests {
             .expect("覆盖后的 name 未写入注册表");
         assert_eq!(found.backend, "llama.cpp");
         assert!(!stored.iter().any(|m| m.name == "weights"), "旧目录名条目应被替换");
+    }
+
+    fn test_state() -> AppState {
+        AppState {
+            hw: Arc::new(hardware::Hardware::detect()),
+        }
+    }
+
+    #[tokio::test]
+    async fn perf_estimate_rejects_unknown_quant() {
+        let q = PerfQuery {
+            repo: "org/model".into(),
+            quant: "Q4_K_M_TYPO".into(),
+            s_in: None,
+            s_out: None,
+        };
+        let err = perf_estimate(Query(q), State(test_state())).await.unwrap_err();
+        assert_eq!(err.0, StatusCode::BAD_REQUEST);
+        assert!(err.1.contains("Q4_K_M"));
+    }
+
+    #[tokio::test]
+    async fn perf_estimate_reports_the_quant_it_actually_used() {
+        let q = PerfQuery {
+            repo: "org/model".into(),
+            quant: "Q8_0".into(),
+            s_in: Some(128),
+            s_out: Some(16),
+        };
+        let Json(value) = perf_estimate(Query(q), State(test_state())).await.unwrap();
+        assert_eq!(value["quant"], "Q8_0");
+        assert!(value["ttft_s"].is_number());
     }
 }
