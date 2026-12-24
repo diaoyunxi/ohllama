@@ -24,9 +24,9 @@ import { ScrollView, LineEdit } from "std-widgets.slint";
 // A recolorable pill / rounded button built from primitives.
 component ClaudeButton {
     in property <string> label: "";
-    in property <color> bg: #f5f4ef;
-    in property <color> fg: #3d3c39;
-    in property <color> bd: #f5f4ef;
+    in property <color> bg: #f8fafc;
+    in property <color> fg: #334155;
+    in property <color> bd: #f8fafc;
     in property <length> bw: 0px;
     in property <length> radius: 8px;
     in property <length> fs: 13px;
@@ -43,7 +43,17 @@ component ClaudeButton {
         border-color: root.bd;
         border-width: root.bw;
         border-radius: root.radius;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000010;
+        drop-shadow-offset-y: 2px;
         clip: true;
+    }
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: root.radius;
+        background: #ffffff;
+        opacity: ta.has-hover ? 0.18 : 0.0;
     }
     Text {
         x: 0px;
@@ -55,7 +65,7 @@ component ClaudeButton {
         font-weight: 600;
         horizontal-alignment: center;
     }
-    TouchArea {
+    ta := TouchArea {
         width: 100%;
         height: 100%;
         clicked => {
@@ -112,7 +122,7 @@ export component Main inherits Window {
     title: "ohllama";
     width: 980px;
     height: 700px;
-    background: #f5f4ef;
+    background: @linear-gradient(135deg, #eef2ff 0%, #faf5ff 50%, #fdf2f8 100%);
 
     in-out property <int> page: 0;
     // Crossfade strength of the content region (Rust tweens it on switch).
@@ -163,7 +173,10 @@ export component Main inherits Window {
             y: 0px;
             width: 100%;
             height: 59px;
-            background: #f5f4ef;
+            background: #ffffffcc;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000010;
+            drop-shadow-offset-y: 2px;
             HorizontalLayout {
                 width: 100%;
                 height: 100%;
@@ -176,11 +189,11 @@ export component Main inherits Window {
                         width: 12px;
                         height: 12px;
                         border-radius: 4px;
-                        background: #d97757;
+                        background: #6366f1;
                     }
                     Text {
                         text: "ohllama";
-                        color: #1f1e1c;
+                        color: #0f172a;
                         font-size: 16px;
                         font-weight: 700;
                     }
@@ -190,8 +203,8 @@ export component Main inherits Window {
                 }
                 ClaudeButton {
                     label: "Engines";
-                    bg: root.page == 0 ? #1f1e1c : #f5f4ef;
-                    fg: root.page == 0 ? white : #7a7873;
+                    bg: root.page == 0 ? #0f172a : #f8fafc;
+                    fg: root.page == 0 ? white : #64748b;
                     radius: 17px;
                     ty: 8px;
                     width: 82px;
@@ -202,8 +215,8 @@ export component Main inherits Window {
                 }
                 ClaudeButton {
                     label: "Models";
-                    bg: root.page == 1 ? #1f1e1c : #f5f4ef;
-                    fg: root.page == 1 ? white : #7a7873;
+                    bg: root.page == 1 ? #0f172a : #f8fafc;
+                    fg: root.page == 1 ? white : #64748b;
                     radius: 17px;
                     ty: 8px;
                     width: 74px;
@@ -214,8 +227,8 @@ export component Main inherits Window {
                 }
                 ClaudeButton {
                     label: "Chat";
-                    bg: root.page == 2 ? #1f1e1c : #f5f4ef;
-                    fg: root.page == 2 ? white : #7a7873;
+                    bg: root.page == 2 ? #0f172a : #f8fafc;
+                    fg: root.page == 2 ? white : #64748b;
                     radius: 17px;
                     ty: 8px;
                     width: 58px;
@@ -230,7 +243,7 @@ export component Main inherits Window {
                 y: 58px;
                 width: 100%;
                 height: 1px;
-                background: #e8e5db;
+                background: #e2e8f0;
             }
         }
 
@@ -258,19 +271,19 @@ export component Main inherits Window {
                         spacing: 10px;
                         Text {
                             text: "Engines";
-                            color: #1f1e1c;
+                            color: #0f172a;
                             font-size: 24px;
                             font-weight: 700;
                         }
                         Text {
                             text: root.engines.length + " available";
-                            color: #a39e90;
+                            color: #94a3b8;
                             font-size: 13px;
                         }
                     }
                     Text {
                         text: "Hardware · " + root.hw_summary;
-                        color: #7a7873;
+                        color: #64748b;
                         font-size: 13px;
                         width: 100%;
                         max-lines: 1;
@@ -281,7 +294,10 @@ export component Main inherits Window {
                         width: 100%;
                         height: 72px;
                         background: #ffffff;
-                        border-color: #f0c4b3;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: #00000012;
+                        drop-shadow-offset-y: 4px;
+                        border-color: #c7d2fe;
                         border-width: 1px;
                         border-radius: 14px;
                         clip: true;
@@ -291,7 +307,7 @@ export component Main inherits Window {
                             spacing: 6px;
                             Text {
                                 text: "Recommended for this machine";
-                                color: #c2664a;
+                                color: #7c3aed;
                                 font-size: 12px;
                                 font-weight: 600;
                             }
@@ -301,11 +317,11 @@ export component Main inherits Window {
                                     width: 10px;
                                     height: 10px;
                                     border-radius: 5px;
-                                    background: #d97757;
+                                    background: #6366f1;
                                 }
                                 Text {
                                     text: root.rec_engine + "  ·  " + root.rec_backend;
-                                    color: #1f1e1c;
+                                    color: #0f172a;
                                     font-size: 18px;
                                     font-weight: 700;
                                     width: 320px;
@@ -313,7 +329,7 @@ export component Main inherits Window {
                                 }
                                 Text {
                                     text: "default: " + (root.default_engine != "" ? root.default_engine : "none");
-                                    color: #7a7873;
+                                    color: #64748b;
                                     font-size: 12px;
                                 }
                             }
@@ -332,7 +348,10 @@ export component Main inherits Window {
                                     width: 100%;
                                     height: 64px;
                                     background: #ffffff;
-                                    border-color: #eae7dd;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: #00000012;
+                        drop-shadow-offset-y: 4px;
+                                    border-color: #e2e8f0;
                                     border-width: 1px;
                                     border-radius: 12px;
                                     clip: true;
@@ -345,7 +364,7 @@ export component Main inherits Window {
                                             width: 10px;
                                             height: 10px;
                                             border-radius: 5px;
-                                            background: engine.present ? #4d9f5f : #e8e5db;
+                                            background: engine.present ? #10b981 : #e2e8f0;
                                         }
                                         // fixed width leaves room for dot + button
                                         VerticalLayout {
@@ -355,7 +374,7 @@ export component Main inherits Window {
                                                 spacing: 8px;
                                                 Text {
                                                     text: engine.name;
-                                                    color: #1f1e1c;
+                                                    color: #0f172a;
                                                     font-size: 15px;
                                                     font-weight: 600;
                                                     width: 200px;
@@ -363,23 +382,23 @@ export component Main inherits Window {
                                                 }
                                                 Text {
                                                     text: engine.is_default ? "★ default" : "";
-                                                    color: #d97757;
+                                                    color: #6366f1;
                                                     font-size: 11px;
                                                 }
                                                 Text {
                                                     text: engine.recommended ? "● recommended" : "";
-                                                    color: #4d9f5f;
+                                                    color: #10b981;
                                                     font-size: 11px;
                                                 }
                                                 Text {
                                                     text: engine.present ? "installed" : "missing";
-                                                    color: engine.present ? #4d9f5f : #f2903b;
+                                                    color: engine.present ? #10b981 : #a78bfa;
                                                     font-size: 11px;
                                                 }
                                             }
                                             Text {
                                                 text: (engine.path != "" ? engine.path : engine.note);
-                                                color: #a39e90;
+                                                color: #94a3b8;
                                                 font-size: 12px;
                                                 width: 770px;
                                                 max-lines: 1;
@@ -387,7 +406,7 @@ export component Main inherits Window {
                                         }
                                         ClaudeButton {
                                             label: engine.present ? "Set default" : "Download";
-                                            bg: engine.present ? #1f1e1c : #d97757;
+                                            bg: engine.present ? #0f172a : #6366f1;
                                             fg: white;
                                             radius: 8px;
                                             ty: 6px;
@@ -427,7 +446,10 @@ export component Main inherits Window {
                             width: 200px;
                             height: 34px;
                             background: #ffffff;
-                            border-color: #eae7dd;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: #00000012;
+                        drop-shadow-offset-y: 4px;
+                            border-color: #e2e8f0;
                             border-width: 1px;
                             border-radius: 10px;
                             clip: true;
@@ -443,7 +465,7 @@ export component Main inherits Window {
                         }
                         ClaudeButton {
                             label: "Search";
-                            bg: #1f1e1c;
+                            bg: #0f172a;
                             fg: white;
                             radius: 10px;
                             ty: 7px;
@@ -455,9 +477,9 @@ export component Main inherits Window {
                         }
                         ClaudeButton {
                             label: "Hot";
-                            bg: root.category == "hot" ? #1f1e1c : #ffffff;
-                            fg: root.category == "hot" ? white : #7a7873;
-                            bd: #eae7dd;
+                            bg: root.category == "hot" ? #0f172a : #ffffff;
+                            fg: root.category == "hot" ? white : #64748b;
+                            bd: #e2e8f0;
                             bw: 1px;
                             radius: 17px;
                             ty: 7px;
@@ -470,9 +492,9 @@ export component Main inherits Window {
                         }
                         ClaudeButton {
                             label: "Coding";
-                            bg: root.category == "coding" ? #1f1e1c : #ffffff;
-                            fg: root.category == "coding" ? white : #7a7873;
-                            bd: #eae7dd;
+                            bg: root.category == "coding" ? #0f172a : #ffffff;
+                            fg: root.category == "coding" ? white : #64748b;
+                            bd: #e2e8f0;
                             bw: 1px;
                             radius: 17px;
                             ty: 7px;
@@ -485,9 +507,9 @@ export component Main inherits Window {
                         }
                         ClaudeButton {
                             label: "Image";
-                            bg: root.category == "image" ? #1f1e1c : #ffffff;
-                            fg: root.category == "image" ? white : #7a7873;
-                            bd: #eae7dd;
+                            bg: root.category == "image" ? #0f172a : #ffffff;
+                            fg: root.category == "image" ? white : #64748b;
+                            bd: #e2e8f0;
                             bw: 1px;
                             radius: 17px;
                             ty: 7px;
@@ -500,9 +522,9 @@ export component Main inherits Window {
                         }
                         ClaudeButton {
                             label: "Video";
-                            bg: root.category == "video" ? #1f1e1c : #ffffff;
-                            fg: root.category == "video" ? white : #7a7873;
-                            bd: #eae7dd;
+                            bg: root.category == "video" ? #0f172a : #ffffff;
+                            fg: root.category == "video" ? white : #64748b;
+                            bd: #e2e8f0;
                             bw: 1px;
                             radius: 17px;
                             ty: 7px;
@@ -515,9 +537,9 @@ export component Main inherits Window {
                         }
                         ClaudeButton {
                             label: "Tiny";
-                            bg: root.category == "tiny" ? #1f1e1c : #ffffff;
-                            fg: root.category == "tiny" ? white : #7a7873;
-                            bd: #eae7dd;
+                            bg: root.category == "tiny" ? #0f172a : #ffffff;
+                            fg: root.category == "tiny" ? white : #64748b;
+                            bd: #e2e8f0;
                             bw: 1px;
                             radius: 17px;
                             ty: 7px;
@@ -548,14 +570,14 @@ export component Main inherits Window {
                                     Text {
                                         visible: root.models_loading;
                                         text: "Loading models from HuggingFace…";
-                                        color: #5f5e5b;
+                                        color: #475569;
                                         font-size: 14px;
                                         width: 100%;
                                     }
                                     Text {
                                         visible: !root.models_loading && root.models.length == 0;
                                         text: "No models shown yet — pick a category or search.";
-                                        color: #5f5e5b;
+                                        color: #475569;
                                         font-size: 14px;
                                         width: 100%;
                                     }
@@ -565,14 +587,14 @@ export component Main inherits Window {
                                         width: 100%;
                                         padding: 8px;
                                         spacing: 4px;
-                                        Rectangle { width: 250px; clip: true; Text { text: "Model"; color: #a39e90; font-size: 11px; font-weight: 600; width: 244px; } }
-                                        Rectangle { width: 130px; clip: true; Text { text: "Provider"; color: #a39e90; font-size: 11px; font-weight: 600; width: 124px; } }
-                                        Rectangle { width: 70px; clip: true; Text { text: "Quant"; color: #a39e90; font-size: 11px; font-weight: 600; width: 64px; } }
-                                        Rectangle { width: 70px; clip: true; Text { text: "Size"; color: #a39e90; font-size: 11px; font-weight: 600; width: 64px; } }
-                                        Rectangle { width: 55px; clip: true; Text { text: "TTFT"; color: #a39e90; font-size: 11px; font-weight: 600; width: 49px; } }
-                                        Rectangle { width: 55px; clip: true; Text { text: "TPOT"; color: #a39e90; font-size: 11px; font-weight: 600; width: 49px; } }
-                                        Rectangle { width: 60px; clip: true; Text { text: "Total"; color: #a39e90; font-size: 11px; font-weight: 600; width: 54px; } }
-                                        Rectangle { width: 200px; Text { text: "Status"; color: #a39e90; font-size: 11px; font-weight: 600; width: 100%; } }
+                                        Rectangle { width: 250px; clip: true; Text { text: "Model"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 244px; } }
+                                        Rectangle { width: 130px; clip: true; Text { text: "Provider"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 124px; } }
+                                        Rectangle { width: 70px; clip: true; Text { text: "Quant"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 64px; } }
+                                        Rectangle { width: 70px; clip: true; Text { text: "Size"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 64px; } }
+                                        Rectangle { width: 55px; clip: true; Text { text: "TTFT"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 49px; } }
+                                        Rectangle { width: 55px; clip: true; Text { text: "TPOT"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 49px; } }
+                                        Rectangle { width: 60px; clip: true; Text { text: "Total"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 54px; } }
+                                        Rectangle { width: 200px; Text { text: "Status"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 100%; } }
                                     }
                                     for m in root.models:
                                         Rectangle {
@@ -580,7 +602,10 @@ export component Main inherits Window {
                                             width: 100%;
                                             height: 48px;
                                             background: #ffffff;
-                                            border-color: #ece9e0;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: #00000012;
+                        drop-shadow-offset-y: 4px;
+                                            border-color: #eef2ff;
                                             border-width: 1px;
                                             border-radius: 10px;
                                             clip: true;
@@ -604,7 +629,7 @@ export component Main inherits Window {
                                                         x: 0px;
                                                         y: 8px;
                                                         text: m.name;
-                                                        color: #1f1e1c;
+                                                        color: #0f172a;
                                                         font-size: 13px;
                                                         font-weight: 600;
                                                         width: 244px;
@@ -619,7 +644,7 @@ export component Main inherits Window {
                                                         x: 0px;
                                                         y: 8px;
                                                         text: m.provider;
-                                                        color: #7a7873;
+                                                        color: #64748b;
                                                         font-size: 12px;
                                                         width: 124px;
                                                         max-lines: 1;
@@ -633,7 +658,7 @@ export component Main inherits Window {
                                                         x: 0px;
                                                         y: 8px;
                                                         text: m.rec_quant;
-                                                        color: #c2664a;
+                                                        color: #7c3aed;
                                                         font-size: 12px;
                                                         width: 64px;
                                                         max-lines: 1;
@@ -647,7 +672,7 @@ export component Main inherits Window {
                                                         x: 0px;
                                                         y: 8px;
                                                         text: m.rec_quant_size;
-                                                        color: #7a7873;
+                                                        color: #64748b;
                                                         font-size: 12px;
                                                         width: 64px;
                                                         max-lines: 1;
@@ -661,7 +686,7 @@ export component Main inherits Window {
                                                         x: 0px;
                                                         y: 8px;
                                                         text: m.ttft;
-                                                        color: #5f5e5b;
+                                                        color: #475569;
                                                         font-size: 12px;
                                                         width: 49px;
                                                         max-lines: 1;
@@ -675,7 +700,7 @@ export component Main inherits Window {
                                                         x: 0px;
                                                         y: 8px;
                                                         text: m.tpot;
-                                                        color: #5f5e5b;
+                                                        color: #475569;
                                                         font-size: 12px;
                                                         width: 49px;
                                                         max-lines: 1;
@@ -689,7 +714,7 @@ export component Main inherits Window {
                                                         x: 0px;
                                                         y: 8px;
                                                         text: m.total;
-                                                        color: #5f5e5b;
+                                                        color: #475569;
                                                         font-size: 12px;
                                                         width: 54px;
                                                         max-lines: 1;
@@ -733,8 +758,8 @@ export component Main inherits Window {
                                         ClaudeButton {
                                             label: "‹ Back";
                                             bg: #ffffff;
-                                            fg: #3d3c39;
-                                            bd: #eae7dd;
+                                            fg: #334155;
+                                            bd: #e2e8f0;
                                             bw: 1px;
                                             radius: 10px;
                                             ty: 6px;
@@ -746,7 +771,7 @@ export component Main inherits Window {
                                         }
                                         Text {
                                             text: root.detail_repo;
-                                            color: #1f1e1c;
+                                            color: #0f172a;
                                             font-size: 20px;
                                             font-weight: 700;
                                             width: 460px;
@@ -754,13 +779,13 @@ export component Main inherits Window {
                                         }
                                         Text {
                                             text: root.detail_provider;
-                                            color: #a39e90;
+                                            color: #94a3b8;
                                             font-size: 12px;
                                         }
                                     }
                                     Text {
                                         text: root.detail_desc;
-                                        color: #7a7873;
+                                        color: #64748b;
                                         font-size: 13px;
                                         width: 100%;
                                         max-lines: 2;
@@ -770,7 +795,10 @@ export component Main inherits Window {
                                     Rectangle {
                                         width: 100%;
                                         background: #ffffff;
-                                        border-color: #eae7dd;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: #00000012;
+                        drop-shadow-offset-y: 4px;
+                                        border-color: #e2e8f0;
                                         border-width: 1px;
                                         border-radius: 12px;
                                         clip: true;
@@ -780,18 +808,18 @@ export component Main inherits Window {
                                             spacing: 8px;
                                             Text {
                                                 text: "Quantizations   ·   recommended: " + root.detail_rec_quant;
-                                                color: #1f1e1c;
+                                                color: #0f172a;
                                                 font-size: 14px;
                                                 font-weight: 700;
                                             }
                                             HorizontalLayout {
                                                 width: 100%;
                                                 spacing: 10px;
-                                                Text { text: "Quant"; color: #a39e90; font-size: 11px; font-weight: 600; width: 120px; }
-                                                Text { text: "Bits"; color: #a39e90; font-size: 11px; font-weight: 600; width: 80px; }
-                                                Text { text: "VRAM"; color: #a39e90; font-size: 11px; font-weight: 600; width: 100px; }
-                                                Text { text: "Quality"; color: #a39e90; font-size: 11px; font-weight: 600; width: 120px; }
-                                                Text { text: "Status"; color: #a39e90; font-size: 11px; font-weight: 600; width: 180px; }
+                                                Text { text: "Quant"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 120px; }
+                                                Text { text: "Bits"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 80px; }
+                                                Text { text: "VRAM"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 100px; }
+                                                Text { text: "Quality"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 120px; }
+                                                Text { text: "Status"; color: #94a3b8; font-size: 11px; font-weight: 600; width: 180px; }
                                             }
                                             for q in root.quant_table:
                                                 HorizontalLayout {
@@ -799,7 +827,7 @@ export component Main inherits Window {
                                                     spacing: 10px;
                                                     Text {
                                                         text: q.quant;
-                                                        color: #1f1e1c;
+                                                        color: #0f172a;
                                                         font-size: 13px;
                                                         font-weight: 600;
                                                         width: 120px;
@@ -807,19 +835,19 @@ export component Main inherits Window {
                                                     }
                                                     Text {
                                                         text: q.bits;
-                                                        color: #7a7873;
+                                                        color: #64748b;
                                                         font-size: 12px;
                                                         width: 80px;
                                                     }
                                                     Text {
                                                         text: q.vram;
-                                                        color: #7a7873;
+                                                        color: #64748b;
                                                         font-size: 12px;
                                                         width: 100px;
                                                     }
                                                     Text {
                                                         text: q.quality;
-                                                        color: #7a7873;
+                                                        color: #64748b;
                                                         font-size: 12px;
                                                         width: 120px;
                                                         max-lines: 1;
@@ -840,7 +868,10 @@ export component Main inherits Window {
                                     Rectangle {
                                         width: 100%;
                                         background: #ffffff;
-                                        border-color: #eae7dd;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: #00000012;
+                        drop-shadow-offset-y: 4px;
+                                        border-color: #e2e8f0;
                                         border-width: 1px;
                                         border-radius: 12px;
                                         clip: true;
@@ -850,7 +881,7 @@ export component Main inherits Window {
                                             spacing: 8px;
                                             Text {
                                                 text: "Files & versions";
-                                                color: #1f1e1c;
+                                                color: #0f172a;
                                                 font-size: 14px;
                                                 font-weight: 700;
                                             }
@@ -860,14 +891,14 @@ export component Main inherits Window {
                                                     spacing: 10px;
                                                     Text {
                                                         text: f.name;
-                                                        color: #3d3c39;
+                                                        color: #334155;
                                                         font-size: 12px;
                                                         width: 800px;
                                                         max-lines: 1;
                                                     }
                                                     Text {
                                                         text: f.size;
-                                                        color: #a39e90;
+                                                        color: #94a3b8;
                                                         font-size: 11px;
                                                         width: 80px;
                                                     }
@@ -877,7 +908,7 @@ export component Main inherits Window {
 
                                     ClaudeButton {
                                         label: "Download (" + root.detail_rec_quant + ")  ·  fastest mirror · 32/64 threads";
-                                        bg: #d97757;
+                                        bg: #6366f1;
                                         fg: white;
                                         radius: 12px;
                                         ty: 9px;
@@ -912,17 +943,17 @@ export component Main inherits Window {
                             width: 8px;
                             height: 8px;
                             border-radius: 4px;
-                            background: #d97757;
+                            background: #6366f1;
                         }
                         Text {
                             text: root.chat_model;
-                            color: #1f1e1c;
+                            color: #0f172a;
                             font-size: 15px;
                             font-weight: 700;
                         }
                         Text {
                             text: root.chat_status;
-                            color: #c2664a;
+                            color: #7c3aed;
                             font-size: 12px;
                         }
                     }
@@ -937,8 +968,8 @@ export component Main inherits Window {
                             for msg in root.chat:
                                 Rectangle {
                                     width: 100%;
-                                    background: msg.role == "user" ? #1f1e1c : #ffffff;
-                                    border-color: msg.role == "user" ? #1f1e1c : #eae7dd;
+                                    background: msg.role == "user" ? #0f172a : #ffffff;
+                                    border-color: msg.role == "user" ? #0f172a : #e2e8f0;
                                     border-width: msg.role == "user" ? 0px : 1px;
                                     border-radius: 14px;
                                     clip: true;
@@ -948,14 +979,14 @@ export component Main inherits Window {
                                         spacing: 4px;
                                         Text {
                                             text: msg.role;
-                                            color: msg.role == "user" ? #f2903b : #c2664a;
+                                            color: msg.role == "user" ? #a78bfa : #7c3aed;
                                             font-size: 11px;
                                             font-weight: 700;
                                         }
                                         Text {
                                             width: 100%;
                                             text: msg.content;
-                                            color: msg.role == "user" ? white : #1f1e1c;
+                                            color: msg.role == "user" ? white : #0f172a;
                                             font-size: 14px;
                                         }
                                     }
@@ -968,7 +999,10 @@ export component Main inherits Window {
                         width: 100%;
                         height: 48px;
                         background: #ffffff;
-                        border-color: #eae7dd;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: #00000012;
+                        drop-shadow-offset-y: 4px;
+                        border-color: #e2e8f0;
                         border-width: 1px;
                         border-radius: 12px;
                         clip: true;
@@ -988,7 +1022,7 @@ export component Main inherits Window {
                             }
                             ClaudeButton {
                                 label: "Send";
-                                bg: #d97757;
+                                bg: #6366f1;
                                 fg: white;
                                 radius: 8px;
                                 ty: 4px;
